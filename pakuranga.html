@@ -1153,7 +1153,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <div class="wrap">
     <a class="promo" data-show-days="4,5,6,0" href="https://total-body-physio.au1.cliniko.com/bookings?business_id=90633">
       <span>😀 Weekend clinic — open Saturday and Sunday</span>
-      <span class="promo-who">Sat: physio with Val and student physio Samuel · Sun: acupuncture with Vivian and physio with Tim</span>
+      <span class="promo-who">Sat: physio with Val and Samuel · Sun: acupuncture with Vivian and physio with Tim</span>
       <span class="promo-arrow">Book →</span>
     </a>
     <div class="eyebrow">Pakuranga · Lloyd Elsmore Pools · Est. 2002</div>
@@ -1216,7 +1216,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       </button>
       <button class="t-card fu" onclick="openModal('samuel')">
         <div class="t-photo">SW</div>
-        <div class="t-info"><h3>Samuel Warren</h3><div>Physio assistant · Student · Saturdays</div><span>Meet Samuel →</span></div>
+        <div class="t-info"><h3>Samuel Warren</h3><div>Knees, shoulders &amp; backs · Saturdays</div><span>Meet Samuel →</span></div>
       </button>
     </div>
   </div>
@@ -1247,7 +1247,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <div class="v-row"><div class="v-label">Address</div><div class="v-val">Lloyd Elsmore Pools, 1 Sir Lloyd Drive, Pakuranga Heights</div></div>
         <div class="v-row"><div class="v-label">Phone</div><div class="v-val"><a href="tel:095351932">09 535 1932</a></div></div>
         <div class="v-row"><div class="v-label">Email</div><div class="v-val"><a href="mailto:pakuranga@totalbodyphysio.co.nz">pakuranga@totalbodyphysio.co.nz</a></div></div>
-        <div class="v-row"><div class="v-label">Hours</div><div class="v-val">Mon–Thu 7am–6pm · Fri 7am–3pm<br>Saturdays 8:30am–2pm: physio with Val and student physio Samuel<br>Sundays 10am–3pm: acupuncture with Vivian, physio with Tim</div></div>
+        <div class="v-row"><div class="v-label">Hours</div><div class="v-val">Mon–Thu 7am–6pm · Fri 7am–3pm<br>Saturdays 8:30am–2pm: physio with Val and Samuel<br>Sundays 10am–3pm: acupuncture with Vivian, physio with Tim</div></div>
         <div class="v-row"><div class="v-label">Parking</div><div class="v-val">Large free car park on-site — we’re on the left side of the building.</div></div>
         <div class="v-row"><div class="v-label">Facilities</div><div class="v-val">Lloyd Elsmore pool & gym on-site — ideal for hydro and gym-based rehab</div></div>
       </div>
@@ -1272,7 +1272,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <footer>
   <div class="wrap">
     <div>© 2026 Total Body Physio · ACC Accredited Provider · Since 2000 · <a href="faq.html#complaints" style="color:inherit">Feedback &amp; complaints</a></div>
-    <div>Acupuncture &amp; dry needling with Timothy Keung and Alistair Burgess — Saturday physio with Val Tie and student physio Samuel Warren — and Sunday acupuncture with Vivian Chen (ACC $35 initial / $30 follow-up; private rates as standard).</div>
+    <div>Acupuncture &amp; dry needling with Timothy Keung and Alistair Burgess — Saturday physio with Val Tie and Samuel Warren — and Sunday acupuncture with Vivian Chen (ACC $35 initial / $30 follow-up; private rates as standard).</div>
     <div style="flex-basis:100%"><a href="contact.html" style="color:inherit">Contact &amp; hours</a> · <a href="acc-physio.html" style="color:inherit">ACC physio</a> · <a href="acupuncture-dry-needling.html" style="color:inherit">Acupuncture &amp; dry needling</a> · <a href="hydrotherapy.html" style="color:inherit">Hydrotherapy</a> · <a href="massage.html" style="color:inherit">Massage</a> · <a href="sports-injury-physio.html" style="color:inherit">Sports injuries</a> · <a href="conditions.html" style="color:inherit">What we treat</a></div>
   </div>
 </footer>
@@ -1376,8 +1376,8 @@ const CONFIG = {
         { id: '1859692633178244103', name: 'Ibrahim Al-Jumaily', title: 'Physiotherapist' },
         { id: '1957050361940281187', name: 'Valentino Tie',      title: 'Physiotherapist' },
         { id: '1996003944437908717', name: 'Vivian Chen',      title: 'Registered Acupuncturist' },
-        // Graduated, awaiting registration — follow-ups only (no initials) until then.
-        { id: '1941711195203437842', name: 'Samuel Warren',    title: 'Student Physio · follow-ups only' },
+        // Registered physiotherapist — books initials and follow-ups like any physio.
+        { id: '1941711195203437842', name: 'Samuel Warren',    title: 'Physiotherapist' },
       ],
     },
     'Flat Bush': {
@@ -1400,7 +1400,7 @@ const CONFIG = {
         { id: '151541',                    name: 'Hans Vermeulen',  title: 'Senior Physiotherapist' },
         { id: '1710578842491422443',        name: 'Jemma Read',     title: 'Physio Assistant/Strength & Conditioning' },
         { id: '1837927442598069580',        name: 'Gwenne Manares', title: 'Physiotherapist' },
-        { id: '1941711195203437842',        name: 'Samuel Warren',  title: 'Student Physio · follow-ups only' },
+        { id: '1941711195203437842',        name: 'Samuel Warren',  title: 'Physiotherapist' },
       ],
     },
     Panmure: {
@@ -3586,11 +3586,13 @@ var TEAM = {
     "initials": "SW",
     "photo": "",
     "pos": "",
-    "title": "Physio Assistant · Student Physio",
-    "bio": "Samuel is a physio assistant and student physiotherapist, working under the supervision of our senior physios. He works at Pakuranga, including Saturdays, and at our Titirangi clinic.",
+    "title": "Physiotherapist · BHSc (Physiotherapy), First Class Honours",
+    "bio": "Samuel is a registered physiotherapist who graduated with a Bachelor of Health Science (Physiotherapy) with First Class Honours — a result that reflects his dedication to doing things properly for every patient. He especially enjoys treating knees, shoulders and backs, and his approach is thorough and evidence-based: finding out what's really driving your pain, explaining it clearly, and combining hands-on treatment with a targeted exercise plan to get you back to the things you love. Samuel sees patients at Pakuranga, including Saturdays, and at our Titirangi clinic.",
     "tags": [
-      "Physio assistant",
-      "Student physio",
+      "Knee injuries",
+      "Shoulder pain & rehab",
+      "Back pain",
+      "Hands-on treatment",
       "Saturdays"
     ],
     "book": "https://total-body-physio.au1.cliniko.com/bookings?business_id=90633&practitioner_id=1941711195203437842"
