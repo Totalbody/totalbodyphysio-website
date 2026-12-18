@@ -973,6 +973,7 @@ nav{position:fixed;inset:0 0 auto 0;z-index:100;backdrop-filter:blur(14px);backg
 .price{background:var(--bone);flex:1;padding:22px 20px;text-align:center}
 .price b{display:block;font-family:'Bricolage Grotesque',sans-serif;font-size:38px;font-weight:800;color:var(--ink);line-height:1}
 .price small{display:block;margin-top:8px;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--moss)}
+@media(max-width:560px){.price-row{flex-direction:column}.price{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;text-align:left}.price b{font-size:30px}.price small{margin-top:0}}
 
 /* team */
 .team{padding:100px 0;background:var(--bone)}
