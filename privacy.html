@@ -50,7 +50,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="images/icons/apple-touch-icon.png">
 <meta name="theme-color" content="#1a3c34">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after { margin:0; padding:0; box-sizing:border-box; }
 :root {
@@ -70,25 +70,27 @@ body { font-family: 'DM Sans', sans-serif; color: var(--text); background: var(-
 h1,h2,h3,h4 { font-family: 'Outfit', sans-serif; line-height: 1.2; }
 .container { max-width: 860px; margin: 0 auto; padding: 0 24px; }
 
-/* ── NAV ── */
-nav {
-  position: sticky; top: 0; z-index: 100;
-  background: linear-gradient(to bottom, #0e2a0a 0%, #1B3D12 28%, #2C6120 50%, #1B3D12 72%, #0e2a0a 100%);
-  border-bottom: 1px solid rgba(255,255,255,0.08);
-}
-.nav-inner { max-width: 1200px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 80px; }
-.nav-logo img { height: 68px; width: auto; object-fit: contain; display: block; }
-.nav-back {
-  color: rgba(255,255,255,0.82); text-decoration: none; font-family: 'Outfit', sans-serif;
-  font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 6px;
-  transition: color 0.2s;
-}
-.nav-back:hover { color: white; }
+/* ── NAV (same header as the main site) ── */
+nav.site { position: fixed; inset: 0 0 auto 0; z-index: 100; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); background: #0E2309; border-bottom: 1px solid rgba(255,255,255,0.14); }
+.nav-in { max-width: 1180px; margin: 0 auto; padding: 0 24px; height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+nav.site .logo { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 17px; color: #fff; text-decoration: none; }
+nav.site .logo span { color: #A8CE8C; }
+.cnav { display: flex; gap: 24px; list-style: none; margin: 0 auto; padding: 0; }
+.cnav a { color: rgba(255,255,255,0.7); text-decoration: none; font-size: 14px; font-weight: 500; transition: color .2s; }
+.cnav a:hover { color: #fff; }
+nav.site .back { color: rgba(255,255,255,0.75); text-decoration: none; font-size: 14px; font-weight: 500; }
+nav.site .back:hover { color: #fff; }
+nav.site .btn { display: inline-flex; align-items: center; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 14px; padding: 10px 20px; border-radius: 100px; text-decoration: none; background: #A8CE8C; color: #0E2309; transition: transform .2s; }
+nav.site .btn:hover { transform: translateY(-2px); }
+@media (max-width: 920px) { .cnav { display: none; } }
+@media (min-width: 921px) { nav.site .back { display: none; } }
+@media (max-width: 480px) { nav.site .back { display: none; } }
+nav.site .logo, nav.site .btn { white-space: nowrap; }
 
 /* ── HERO ── */
 .page-hero {
   background: linear-gradient(to bottom, #0e2a0a, #1B3D12);
-  padding: 56px 0 48px; text-align: center; color: white;
+  padding: 128px 0 48px; text-align: center; color: white;
 }
 .page-hero-label { font-family: 'Outfit', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sage-light); margin-bottom: 12px; }
 .page-hero h1 { font-size: clamp(28px, 4vw, 44px); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 14px; }
@@ -157,11 +159,10 @@ nav {
 }
 .callout strong { color: var(--forest-deep); }
 
-/* ── FOOTER ── */
-footer { background: #0A3D25; color: white; padding: 32px 0; margin-top: 60px; text-align: center; }
-.footer-inner { font-size: 13px; color: rgba(255,255,255,0.5); }
-.footer-inner a { color: rgba(255,255,255,0.7); text-decoration: none; }
-.footer-inner a:hover { color: white; }
+/* ── FOOTER (same as the main site) ── */
+footer { background: #0E2309; color: rgba(255,255,255,0.5); padding: 34px 0; margin-top: 60px; font-size: 13.5px; border-top: 1px solid rgba(255,255,255,0.14); }
+.footer-inner { max-width: 1180px; margin: 0 auto; padding: 0 24px; display: flex; flex-direction: column; gap: 16px; }
+.footer-inner a:hover { color: #fff; }
 
 /* ── UPDATED DATE ── */
 .updated { font-size: 12px; color: var(--text-light); margin-top: 40px; padding-top: 20px; border-top: 1px solid rgba(43,90,30,0.08); }
@@ -212,12 +213,12 @@ footer { background: #0A3D25; color: white; padding: 32px 0; margin-top: 60px; t
 <body>
 
 <!-- NAV -->
-<nav>
-  <div class="nav-inner">
-    <a href="/" class="nav-logo">
-      <img width="400" height="235" src="images/icons/logo-nav.webp" alt="Total Body Physio">
-    </a>
-    <a href="/" class="nav-back">← Back to main site</a>
+<nav class="site">
+  <div class="nav-in">
+    <a class="logo" href="index.html">Total Body <span>Physio</span></a>
+    <ul class="cnav"><li><a href="index.html">Home</a></li><li><a href="titirangi.html">Titirangi</a></li><li><a href="pakuranga.html">Pakuranga</a></li><li><a href="flatbush.html">Flat Bush</a></li><li><a href="panmure.html">Panmure</a></li><li><a href="prices.html">Prices</a></li><li><a href="faq.html">FAQ</a></li></ul>
+    <a class="back" href="index.html">← Home</a>
+    <a class="btn" href="https://total-body-physio.au1.cliniko.com/bookings">Book now</a>
   </div>
 </nav>
 
@@ -461,7 +462,10 @@ footer { background: #0A3D25; color: white; padding: 32px 0; margin-top: 60px; t
 <!-- FOOTER -->
 <footer>
   <div class="footer-inner">
-    <p>&copy; 2026 Total Body Physio Limited &nbsp;·&nbsp; <a href="/">Back to main site</a></p>
+    <div>© 2026 Total Body Physio · ACC Accredited Provider · Since 2000</div>
+    <div>Clinics: <a href="titirangi.html" style="color:inherit">Titirangi</a> · <a href="pakuranga.html" style="color:inherit">Pakuranga</a> · <a href="flatbush.html" style="color:inherit">Flat Bush / Botany</a> · <a href="panmure.html" style="color:inherit">Panmure</a> · <a href="contact.html" style="color:inherit">Contact &amp; hours</a></div>
+    <div>Treatments: <a href="acc-physio.html" style="color:inherit">ACC physio</a> · <a href="acupuncture-dry-needling.html" style="color:inherit">Acupuncture &amp; dry needling</a> · <a href="hydrotherapy.html" style="color:inherit">Hydrotherapy</a> · <a href="massage.html" style="color:inherit">Therapeutic massage</a> · <a href="sports-injury-physio.html" style="color:inherit">Sports injuries</a> · <a href="conditions.html" style="color:inherit">What we treat</a></div>
+    <div><a href="prices.html" style="color:inherit">Prices</a> · <a href="faq.html" style="color:inherit">FAQ</a> · <a href="faq.html#complaints" style="color:inherit">Feedback &amp; complaints</a> · <a href="privacy.html" style="color:inherit">Privacy &amp; patient rights</a></div>
   </div>
 </footer>
 
