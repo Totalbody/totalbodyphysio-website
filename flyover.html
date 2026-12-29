@@ -41,6 +41,8 @@ function fail() {
   msg.innerHTML = 'The 3D view couldn’t load here.<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.q) + '">See ' + c.name + ' on Google Maps</a>';
 }
 window.gm_authFailure = fail;
+// Google reports key, billing and limit problems only in the console, so watch for them there
+var ce = console.error; console.error = function (m) { ce.apply(console, arguments); if (/Google Maps JavaScript API error/.test(String(m))) fail(); };
 
 function label(text, main) {
   var fs = main ? 21 : 16, w = Math.round(text.length * fs * .56) + (main ? 36 : 28), h = main ? 44 : 34, tip = 12;
