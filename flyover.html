@@ -19,7 +19,7 @@ html,body{margin:0;height:100%;background:#0b1c07;font-family:'DM Sans',system-u
 <script>
 // Google's own photorealistic 3D map, opened inside a clinic page when a patient taps "Play flyover".
 // The key is public by design; it only works on this website (locked in Google Cloud).
-var KEY = '';
+var KEY = 'AIzaSyAw3YAbOqbHkGAej8wHDpetUNAulMWy1eU';
 // a: ground height (m), r: circling distance (m), t: tilt, h: heading; up/low: label heights (m); end: final view
 var CLINICS = {
   pakuranga: { name:'Pakuranga', at:[-36.903552,174.902134], a:14, r:235, t:62, h:300, up:24, low:5, end:{h:200,r:330,t:22},
@@ -27,7 +27,7 @@ var CLINICS = {
   panmure: { name:'Panmure', at:[-36.900946,174.852748], a:8, r:205, t:62, h:150, up:26, low:6, end:{h:180,r:190,t:40},
     q:'Total Body Physio, 29 Lagoon Drive, Panmure', pins:[['Pools entrance',-36.900925,174.852868],['Free parking',-36.900687,174.852910]] },
   flatbush: { name:'Flat Bush', at:[-36.965201,174.904567], a:24, r:215, t:60, h:330, up:26, low:6, end:{h:0,r:230,t:40},
-    q:'Total Body Physio Flat Bush, Fusion Road', pins:[['Park outside',-36.965296,174.904535],['Ormiston Hospital',-36.964907,174.905143,20]] },
+    q:'Total Body Physio Flat Bush, Fusion Road', pins:[['Park outside',-36.965296,174.904535],['Ormiston Hospital',-36.964907,174.905050,20]] },
   titirangi: { name:'Titirangi', at:[-36.938223,174.658138], a:154, r:225, t:55, h:180, up:34, low:22, end:{h:180,r:200,t:28},
     q:'Total Body Physio Titirangi', pins:[['Our driveway (steep)',-36.938083,174.658236],['Easier parking',-36.937920,174.658039]] }
 };
@@ -62,18 +62,19 @@ function cam(h, r, t) { return { center:{ lat:c.at[0], lng:c.at[1], altitude:c.a
 
 // fly in (5 s) → circle the clinic (15 s) → settle above with the parking and entrance labels (3 s)
 function play() {
+  if (dead) { location.reload(); return; } // tapping the button again after a failure retries
   if (!map) return;
   var me = ++run, step = 0;
   extra.forEach(function (m) { m.remove(); });
   var steps = [
-    function () { map.flyCameraTo({ endCamera:cam(c.h, c.r, c.t), durationMillis:5000 }); },
-    function () { map.flyCameraAround({ camera:cam(c.h, c.r, c.t), durationMillis:15000, repeatCount:1 }); },
-    function () { extra.forEach(function (m) { map.append(m); }); map.flyCameraTo({ endCamera:cam(c.end.h, c.end.r, c.end.t), durationMillis:3000 }); }
+    [5000, function (ms) { map.flyCameraTo({ endCamera:cam(c.h, c.r, c.t), durationMillis:ms }); }],
+    [15000, function (ms) { map.flyCameraAround({ camera:cam(c.h, c.r, c.t), durationMillis:ms, repeatCount:1 }); }],
+    [3000, function (ms) { extra.forEach(function (m) { map.append(m); }); map.flyCameraTo({ endCamera:cam(c.end.h, c.end.r * (innerWidth < 520 ? 1.3 : 1), c.end.t), durationMillis:ms }); }]
   ];
   map.stopCameraAnimation();
   var s = cam(c.h - 50, 1500, 45); map.center = s.center; map.heading = s.heading; map.range = s.range; map.tilt = s.tilt;
-  function next() { if (me !== run || step >= steps.length) return; steps[step++](); }
-  map.onend = next;
+  // timed rather than waiting for "animation ended" events: a cut-short animation sends those too, which skipped steps on Replay
+  function next() { if (me !== run || !map || step >= steps.length) return; var p = steps[step++]; p[1](p[0]); setTimeout(next, p[0] + 100); }
   setTimeout(next, 150);
 }
 window.play = play;
@@ -84,8 +85,7 @@ async function init() {
     if (dead) return;
     var s = cam(c.h - 50, 1500, 45);
     map = new lib.Map3DElement({ center:s.center, heading:s.heading, range:s.range, tilt:s.tilt, mode:'SATELLITE', gestureHandling:'COOPERATIVE' });
-    map.addEventListener('gmp-error', fail);
-    map.addEventListener('gmp-animationend', function () { if (map && map.onend) map.onend(); });
+    map.addEventListener('gmp-error', function (e) { if (!started) fail(e); }); // a hiccup must not close a map that is already showing
     ['pointerdown', 'wheel'].forEach(function (e) { map.addEventListener(e, function () { run++; if (map) { map.stopCameraAnimation(); labels(); } }, { passive:true }); });
     var labels = function () { extra.forEach(function (m) { if (!m.isConnected) map.append(m); }); };
     var begin = function () { if (started || dead || !map) return; started = true; msg.className = 'off'; play(); };

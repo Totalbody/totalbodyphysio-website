@@ -1026,7 +1026,7 @@ nav{position:fixed;inset:0 0 auto 0;z-index:100;backdrop-filter:blur(14px);backg
 .see figcaption small{display:block;font-size:12.5px;color:rgba(255,255,255,0.62);margin-top:3px}
 .see figcaption small a{color:inherit}
 .see .fly{flex:0 0 auto;padding:10px 18px;font-size:14px}
-@media(max-width:760px){.see-grid{grid-template-columns:1fr}.see{margin-top:48px}}
+@media(max-width:760px){.see-grid{grid-template-columns:1fr}.see{margin-top:48px}.see-media.live{aspect-ratio:3/4}}
 
 /* cta + footer */
 .cta{background:var(--bone);padding:110px 0;text-align:center}
@@ -1284,8 +1284,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <h3>See it before you arrive.</h3>
       <div class="see-grid">
         <figure>
-          <div class="see-media"><img src="images/clinics/pakuranga-aerial.webp" width="1440" height="1080" alt="Labelled aerial photo showing Lloyd Elsmore Pools, with the free car parks, the clinic and its entrance facing the splash pad" loading="lazy"></div>
-          <figcaption><span>From above<small>Photo and 3D view adapted from LINZ, Auckland Council, Regional Software Holdings and Esri, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</small></span><button type="button" class="btn btn-sage fly" data-fly="images/clinics/pakuranga-flyover.mp4">Play flyover</button></figcaption>
+          <div class="see-media"><img src="images/clinics/pakuranga-exterior.webp" alt="Lloyd Elsmore Leisure Centre and the splash pad in Pakuranga" loading="lazy"></div>
+          <figcaption><span>Fly around the clinic<small>Live 3D view from Google</small></span><button type="button" class="btn btn-sage fly" data-title="3D flyover of Total Body Physio Pakuranga" data-fly="/flyover.html?c=pakuranga">Play flyover</button></figcaption>
         </figure>
         <figure>
           <div class="see-media"><iframe title="Street View near Total Body Physio Pakuranga" loading="lazy" allowfullscreen src="https://www.google.com/maps?layer=c&amp;cbll=-36.903721,174.902158&amp;cbp=11,14,0,2,-3&amp;output=svembed"></iframe></div>
@@ -3771,11 +3771,12 @@ document.querySelectorAll('.fu').forEach(function(el){ io.observe(el); });
 })();
 </script>
 <script>
-// "Fly in" swaps the labelled aerial photo for its short clip, which ends on the same view.
+// "Play flyover" opens Google's live 3D view in place of the photo; it only loads when tapped.
 document.querySelectorAll('.fly').forEach(function(b){b.addEventListener('click',function(){
-  var m=b.closest('figure').querySelector('.see-media'),v=m.querySelector('video');
-  if(!v){var i=m.querySelector('img');v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.controls=true;v.poster=i.currentSrc||i.src;v.src=b.dataset.fly;v.setAttribute('aria-label',i.alt);m.replaceChild(v,i);b.textContent='Replay';}
-  v.currentTime=0;v.play().catch(function(){});
+  var m=b.closest('figure').querySelector('.see-media'),f=m.querySelector('iframe');
+  if(f){if(f.contentWindow&&f.contentWindow.play)f.contentWindow.play();return;}
+  f=document.createElement('iframe');f.title=b.dataset.title;f.allowFullscreen=true;f.src=b.dataset.fly;
+  m.classList.add('live');m.replaceChildren(f);b.textContent='Replay';
 });});
 </script>
 </body>
