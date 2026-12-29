@@ -977,6 +977,18 @@ nav{position:fixed;inset:0 0 auto 0;z-index:100;backdrop-filter:blur(14px);backg
 .v-val a{color:var(--sage);text-decoration:none;font-weight:700}
 .map{border-radius:20px;overflow:hidden;border:1px solid var(--hairline);min-height:380px}
 .map iframe{width:100%;height:100%;min-height:380px;border:0;display:block;filter:saturate(0.85)}
+.dir{margin-top:26px}
+.see{margin-top:64px}
+.see h3{font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(24px,2.6vw,32px);font-weight:700}
+.see-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:26px}
+.see figure{margin:0;min-width:0}
+.see-media{border-radius:20px;overflow:hidden;border:1px solid var(--hairline);aspect-ratio:4/3;background:#0b1c07}
+.see-media img,.see-media video,.see-media iframe{display:block;width:100%;height:100%;border:0;object-fit:cover}
+.see figcaption{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:14px;font-size:14.5px;color:rgba(255,255,255,0.88)}
+.see figcaption small{display:block;font-size:12.5px;color:rgba(255,255,255,0.62);margin-top:3px}
+.see figcaption small a{color:inherit}
+.see .fly{flex:0 0 auto;padding:10px 18px;font-size:14px}
+@media(max-width:760px){.see-grid{grid-template-columns:1fr}.see{margin-top:48px}.see-media.live{aspect-ratio:3/4}}
 
 /* cta + footer */
 .cta{background:var(--bone);padding:110px 0;text-align:center}
@@ -1191,9 +1203,23 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <div class="v-row"><div class="v-label">Hours</div><div class="v-val">Monday – Friday · 9am – 6pm</div></div>
         <div class="v-row"><div class="v-label">Parking</div><div class="v-val">Directly outside the clinic — park and walk straight in.</div></div>
         <div class="v-row"><div class="v-label">Facilities</div><div class="v-val">Modern, purpose-built treatment spaces behind Ormiston Hospital</div></div>
+        <a class="btn btn-sage dir" href="https://www.google.com/maps/dir/?api=1&amp;destination=Total+Body+Physio%2C+14+Fusion+Rd%2C+Flat+Bush%2C+Auckland" target="_blank" rel="noopener">Get directions</a>
       </div>
       <div class="map fu">
         <iframe title="Map to Total Body Physio Flat Bush" loading="lazy" src="https://www.google.com/maps?q=14+Fusion+Rd,+Botany,+Auckland,+New+Zealand&output=embed"></iframe>
+      </div>
+    </div>
+    <div class="see fu">
+      <h3>See it before you arrive.</h3>
+      <div class="see-grid">
+        <figure>
+          <div class="see-media"><img src="images/clinics/flatbush-exterior.webp" alt="The front door of Total Body Physio Flat Bush" loading="lazy"></div>
+          <figcaption><span>Fly around the clinic<small>Live 3D view from Google</small></span><button type="button" class="btn btn-sage fly" data-title="3D flyover of Total Body Physio Flat Bush" data-fly="/flyover.html?c=flatbush">Play flyover</button></figcaption>
+        </figure>
+        <figure>
+          <div class="see-media"><iframe title="Street View near Total Body Physio Flat Bush" loading="lazy" allowfullscreen src="https://www.google.com/maps?layer=c&amp;cbll=-36.965339,174.904508&amp;cbp=11,24,0,0,0&amp;output=svembed"></iframe></div>
+          <figcaption><span>From Fusion Rd<small>Drag to look around</small></span></figcaption>
+        </figure>
       </div>
     </div>
   </div>
@@ -2876,7 +2902,7 @@ const JENNY = {
             const feeFlag = hrs < 24
               ? `WITHIN 24 HOURS (starts in ${hrs.toFixed(1)}h) — $60 late cancellation fee APPLIES`
               : `MORE than 24 hours notice (starts in ${hrs.toFixed(1)}h) — NO late fee, free to cancel or change`;
-            return `${i+1}. ID=${a.id} | ${a.appointment_type} | ${dt.toLocaleDateString('en-NZ',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'Pacific/Auckland'})} at ${dt.toLocaleTimeString('en-NZ',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Pacific/Auckland'})} | ${a.practitioner} | ${a.business} | ${feeFlag}`;
+            return `${i+1}. ID=${a.id} | ${a.appointment_type} | ${dt.toLocaleDateString('en-NZ',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'Pacific/Auckland'})} at ${dt.toLocaleTimeString('en-NZ',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Pacific/Auckland'})} | ${a.practitioner} | ${a.business}${JENNY._phoneOnly(a) ? ' | PHONE-ONLY TYPE — can only move to the same practitioner (send old_appointment_id on get_available_dates and get_available_times)' : ''} | ${feeFlag}`;
           }).join('\n') + ']';
           break;
         }
@@ -2968,6 +2994,28 @@ const JENNY = {
           const biz = JENNY._biz(action.business_name);
           let apt = JENNY._apt(action.appointment_type_name, biz);
           if (!biz) { result = `[SYSTEM: Clinic "${action.business_name}" not found. Use one of: ${(JENNY._businesses||[]).map(b=>b.name).join(', ')}.]`; break; }
+          // Moving a phone-only appointment: that practitioner's free days, read
+          // by the booking server through a stand-in type.
+          const move = JENNY._moveFor(action, biz);
+          if (move) {
+            const mp = { business_id: biz.id, appointment_type_id: move.apt.id, practitioner_id: move.appt.practitioner_id,
+                         weeks: 2, reschedule_of: move.appt.id, patient_id: JENNY.verifiedPatientId };
+            let md = await apiGet('available_dates', mp);
+            JENNY._lastDates = md.available_dates || [];
+            let mWide = false;
+            if (!JENNY._lastDates.length) {
+              md = await apiGet('available_dates', Object.assign({}, mp, { weeks: 6 }));
+              JENNY._lastDates = md.available_dates || [];
+              mWide = true;
+            }
+            if (!JENNY._lastDates.length) {
+              result = `[SYSTEM: ${move.appt.practitioner} has no free times in the next 6 weeks to move this ${move.apt.name} to. It can only move to ${move.appt.practitioner} at ${biz.name}. Offer the wait list (join_waitlist) or calling ${biz.name} on ${JENNY._clinicPhone(biz)}.]`;
+            } else {
+              const fmt = JENNY._lastDates.slice(0, 14).map((dt, i) => `date${i}=${JENNY._dayLabel(dt)}`);
+              result = `[SYSTEM: Moving their ${move.apt.name}: it stays with ${move.appt.practitioner} at ${biz.name}. ${mWide ? 'Nothing free in the next 2 weeks — the first available dates are' : 'Available dates'} — ${fmt.join(' | ')}. Present first 3–4 naturally. To fetch times use get_available_times with date_index:0 (etc) and old_appointment_id:${move.appt.id}.]`;
+            }
+            break;
+          }
           if (!apt) { result = JENNY._aptMissing(action, biz); break; }
           const prac = action.practitioner_name ? JENNY._prac(action.practitioner_name) : null;
           apt = JENNY._effectiveType(apt, prac ? prac.id : null, biz);
@@ -2978,13 +3026,16 @@ const JENNY = {
           JENNY._lastDates = d.available_dates || [];
           // A full fortnight is not "no availability" — patients took "nothing
           // in the next 2 weeks" to mean the clinic had none. Look further first.
-          let widened = false;
+          let widened = false, notOffered = !!d.not_offered;
           if (!JENNY._lastDates.length) {
             const d6 = await apiGet('available_dates', Object.assign({}, params, { weeks: 6 }));
             JENNY._lastDates = d6.available_dates || [];
+            notOffered = !!d6.not_offered;
             widened = true;
           }
-          if (!JENNY._lastDates.length) {
+          if (!JENNY._lastDates.length && notOffered && prac) {
+            result = `[SYSTEM: ${prac.name} doesn't take "${apt.name}" bookings online. This is NOT a lack of availability: never say ${prac.name} has no availability. Offer any practitioner (no preference) for ${apt.name}, or calling ${biz.name} on ${JENNY._clinicPhone(biz)} to book with ${prac.name}.]`;
+          } else if (!JENNY._lastDates.length) {
             result = `[SYSTEM: No online availability in the next 6 weeks for ${apt.name}${prac ? ' with ' + prac.name : ''} at ${biz.name}. Offer: ${prac ? 'any practitioner (no preference), ' : ''}another clinic, joining the wait list (join_waitlist), or calling ${biz.name} on ${JENNY._clinicPhone(biz)}.]`;
           } else {
             const fmt = JENNY._lastDates.slice(0, 14).map((dt, i) => `date${i}=${JENNY._dayLabel(dt)}`);
@@ -2997,6 +3048,24 @@ const JENNY = {
           const biz = JENNY._biz(action.business_name);
           let apt = JENNY._apt(action.appointment_type_name, biz);
           if (!biz) { result = `[SYSTEM: Clinic "${action.business_name}" not found. Use one of: ${(JENNY._businesses||[]).map(b=>b.name).join(', ')}.]`; break; }
+          const tMove = JENNY._moveFor(action, biz);
+          if (tMove) {
+            const mdi = action.date_index !== undefined ? parseInt(action.date_index) : -1;
+            const mDate = (mdi >= 0 && JENNY._lastDates && JENNY._lastDates[mdi])
+              ? JENNY._lastDates[mdi]
+              : (/^\d{4}-\d{2}-\d{2}$/.test(String(action.date || '')) ? action.date : '');
+            if (!mDate) { result = `[SYSTEM: No valid date. Use date_index from the latest get_available_dates result (call it again if needed) — never work a date out yourself.]`; break; }
+            const mt = await apiGet('available_times', { business_id: biz.id, appointment_type_id: tMove.apt.id, date: mDate,
+              duration: tMove.apt.duration, practitioner_id: tMove.appt.practitioner_id, reschedule_of: tMove.appt.id, patient_id: JENNY.verifiedPatientId });
+            JENNY._lastSlots = mt.available_times || [];
+            if (!JENNY._lastSlots.length) {
+              result = `[SYSTEM: No free times with ${tMove.appt.practitioner} on ${JENNY._dayLabel(mDate)}. Suggest another date from the list.]`;
+            } else {
+              const fmt = JENNY._lastSlots.map((s, i) => `slot${i}:${new Date(s.time).toLocaleTimeString('en-NZ', { hour:'numeric', minute:'2-digit', hour12:true, timeZone:'Pacific/Auckland' })} with ${tMove.appt.practitioner}`);
+              result = `[SYSTEM: Available times on ${JENNY._dayLabel(mDate)} to move their ${tMove.apt.name}: ${fmt.join(' | ')}. Say the date with the times. Present 4–5 naturally. To move it use reschedule_appointment with slot_index:0 (etc) and old_appointment_id:${tMove.appt.id}.]`;
+            }
+            break;
+          }
           if (!apt) { result = JENNY._aptMissing(action, biz); break; }
           // Use date_index to get exact date string — prevents AI guessing wrong date
           const di = action.date_index !== undefined ? parseInt(action.date_index) : -1;
@@ -3037,19 +3106,27 @@ const JENNY = {
           if (!JENNY.verifiedPatientId) { result='[SYSTEM: No verified patient.]'; break; }
           const biz = JENNY._biz(action.business_name);
           let apt = JENNY._apt(action.appointment_type_name, biz);
+          // Moving a phone-only appointment keeps its own type and practitioner;
+          // the booking server checks that, and cancels the original itself.
+          const bMove = _isResched && action.old_appointment_id ? JENNY._moveFor(action, biz) : null;
+          if (bMove) apt = bMove.apt;
           if (!biz||!apt) { result='[SYSTEM: Missing clinic or appointment type.]'; break; }
           const idx = parseInt(action.slot_index ?? 0);
           const slot = JENNY._lastSlots && JENNY._lastSlots[idx];
           if (!slot) { result='[SYSTEM: Slot not found. Confirm the slot index from the times list.]'; break; }
-          apt = JENNY._effectiveType(apt, slot.practitioner_id, biz);
-          await apiPost('book_appointment', {
+          if (bMove && String(slot.practitioner_id) !== String(bMove.appt.practitioner_id)) {
+            result = `[SYSTEM: This ${bMove.apt.name} can only move to ${bMove.appt.practitioner}. Fetch times again with get_available_times and old_appointment_id:${bMove.appt.id}.]`;
+            break;
+          }
+          if (!bMove) apt = JENNY._effectiveType(apt, slot.practitioner_id, biz);
+          const _booked = await apiPost('book_appointment', Object.assign({
             practitioner_id:     slot.practitioner_id,
             business_id:         biz.id,
             patient_id:          JENNY.verifiedPatientId,
             appointment_type_id: apt.id,
             starts_at:           slot.time,
             notes: _isResched ? 'Rescheduled via Jenny AI chat' : 'Booked via Jenny AI chat',
-          });
+          }, bMove ? { reschedule_of: bMove.appt.id, reason: action.reason || 50 } : {}));
 
           // Track booking conversion - Google Ads + GA4 (new bookings only, not reschedules)
           if (!_isResched && typeof gtag === 'function') {
@@ -3094,7 +3171,14 @@ const JENNY = {
           }
           const _old = (JENNY._lastAppts || []).find(x => String(x.id) === String(_oldId));
           try {
-            await cancelAppointmentVerified(_oldId, action.reason || 50, JENNY.verifiedPatientId);
+            if (_booked && _booked.old_cancelled) {
+              // The booking server cancelled the original as part of the move:
+              // confirm it really has gone, as cancelAppointmentVerified would.
+              const _chk = await apiGet('patient_appointments', { patient_id: JENNY.verifiedPatientId });
+              if ((_chk.appointments || []).some(a => String(a.id) === String(_oldId))) throw new Error('Cliniko still shows this appointment as booked');
+            } else {
+              await cancelAppointmentVerified(_oldId, action.reason || 50, JENNY.verifiedPatientId);
+            }
             lateCancelAlert(_oldId, action.reason || 50, 'jenny-reschedule', Object.assign(
               { patient_id: JENNY.verifiedPatientId },
               _old ? {
@@ -3303,6 +3387,33 @@ const JENNY = {
     const avail = JENNY._apptTypesForBiz(biz).map(t => t.name).join(' | ');
     return `[SYSTEM: Appointment type "${action.appointment_type_name}" not found for ${biz.name}. Available types: ${avail}. Call get_appointment_types for ${biz.name} to refresh, then retry with the exact name.]`;
   },
+
+  // An upcoming appointment whose type this clinic doesn't book online (a
+  // Careway follow-up, say). The booking server can still move it, to the same
+  // practitioner, clinic and type only (movableAppointment in api/cliniko.js).
+  _phoneOnly(a) {
+    if (!a || !a.appointment_type_id || !a.business) return false;
+    const key = Object.keys(CONFIG.clinicAppointmentTypes).find(k => String(a.business).toLowerCase().includes(k.toLowerCase()));
+    const ids = key ? CONFIG.clinicAppointmentTypes[key] : null;
+    return !!ids && !ids.includes(String(a.appointment_type_id));
+  },
+
+  // The phone-only appointment a reschedule is moving: the one named by
+  // old_appointment_id, or else the only upcoming one of exactly that type.
+  _moveFor(action, biz) {
+    if (!JENNY.verifiedPatientId || !biz) return null;
+    const appts = JENNY._lastAppts || [];
+    const norm = x => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    let a = action.old_appointment_id ? appts.find(x => String(x.id) === String(action.old_appointment_id)) : null;
+    if (!a && !action.old_appointment_id) {
+      const same = appts.filter(x => norm(x.appointment_type) && norm(x.appointment_type) === norm(action.appointment_type_name));
+      if (same.length === 1) a = same[0];
+    }
+    if (!a || String(a.business_id) !== String(biz.id) || !JENNY._phoneOnly(a)) return null;
+    const t = (JENNY._allApptTypes || []).find(x => String(x.id) === String(a.appointment_type_id));
+    const minutes = (t && t.duration) || Math.round((new Date(a.ends_at) - new Date(a.starts_at)) / 60000) || 30;
+    return { appt: a, apt: { id: String(a.appointment_type_id), name: a.appointment_type || (t && t.name) || 'appointment', duration: minutes } };
+  },
   // "2026-11-24" -> "Tuesday, 24 November 2026". Built at midday UTC and
   // formatted in UTC, so the visitor's own time zone can never shift the day.
   _dayLabel(iso) {
@@ -3501,6 +3612,15 @@ var io = new IntersectionObserver(function(es){
   es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
 },{threshold:0.12});
 document.querySelectorAll('.fu').forEach(function(el){ io.observe(el); });
+</script>
+<script>
+// "Play flyover" opens Google's live 3D view in place of the photo; it only loads when tapped.
+document.querySelectorAll('.fly').forEach(function(b){b.addEventListener('click',function(){
+  var m=b.closest('figure').querySelector('.see-media'),f=m.querySelector('iframe');
+  if(f){if(f.contentWindow&&f.contentWindow.play)f.contentWindow.play();return;}
+  f=document.createElement('iframe');f.title=b.dataset.title;f.allowFullscreen=true;f.src=b.dataset.fly;
+  m.classList.add('live');m.replaceChildren(f);b.textContent='Replay';
+});});
 </script>
 </body>
 </html>

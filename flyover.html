@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>3D flyover — Total Body Physio</title>
+<style>
+html,body{margin:0;height:100%;background:#0b1c07;font-family:'DM Sans',system-ui,-apple-system,sans-serif;color:#fff}
+#map,gmp-map-3d{position:absolute;inset:0;width:100%;height:100%;display:block}
+#msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;font-size:15px;background:#0b1c07;transition:opacity .6s;z-index:2}
+#msg.off{opacity:0;pointer-events:none}
+#msg a{color:#A8CE8C}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="msg" role="status">Loading the 3D view…</div>
+<script>
+// Google's own photorealistic 3D map, opened inside a clinic page when a patient taps "Play flyover".
+// The key is public by design; it only works on this website (locked in Google Cloud).
+var KEY = 'AIzaSyAw3YAbOqbHkGAej8wHDpetUNAulMWy1eU';
+// a: ground height (m), r: circling distance (m), t: tilt, h: heading; up/low: label heights (m); end: final view
+var CLINICS = {
+  pakuranga: { name:'Pakuranga', at:[-36.903552,174.902134], a:14, r:235, t:62, h:300, up:24, low:5, end:{h:200,r:330,t:22},
+    q:'Total Body Physio Pakuranga, Lloyd Elsmore Leisure Centre', pins:[['Our entrance',-36.903407,174.902225],['Closest free parking',-36.903916,174.902300],['More free parking',-36.902768,174.902085]] },
+  panmure: { name:'Panmure', at:[-36.900946,174.852748], a:8, r:205, t:62, h:150, up:26, low:6, end:{h:180,r:190,t:40},
+    q:'Total Body Physio, 29 Lagoon Drive, Panmure', pins:[['Pools entrance',-36.900925,174.852868],['Free parking',-36.900687,174.852910]] },
+  flatbush: { name:'Flat Bush', at:[-36.965201,174.904567], a:24, r:215, t:60, h:330, up:26, low:6, end:{h:0,r:230,t:40},
+    q:'Total Body Physio Flat Bush, Fusion Road', pins:[['Park outside',-36.965296,174.904535],['Ormiston Hospital',-36.964907,174.905050,20]] },
+  titirangi: { name:'Titirangi', at:[-36.938223,174.658138], a:154, r:225, t:55, h:180, up:34, low:22, end:{h:180,r:200,t:28},
+    q:'Total Body Physio Titirangi', pins:[['Our driveway (steep)',-36.938083,174.658236],['Easier parking',-36.937920,174.658039]] }
+};
+var c = CLINICS[new URLSearchParams(location.search).get('c')] || CLINICS.pakuranga;
+var msg = document.getElementById('msg'), map, lib, run = 0, extra = [], started = false, dead = false;
+
+function fail() {
+  if (dead) return; dead = true; run++;
+  if (map) { map.remove(); map = null; }
+  msg.className = '';
+  msg.innerHTML = 'The 3D view couldn’t load here.<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.q) + '">See ' + c.name + ' on Google Maps</a>';
+}
+window.gm_authFailure = fail;
+// Google reports key, billing and limit problems only in the console, so watch for them there
+var ce = console.error; console.error = function (m) { ce.apply(console, arguments); if (/Google Maps JavaScript API error/.test(String(m))) fail(); };
+
+function label(text, main) {
+  var small = innerWidth < 520, fs = main ? (small ? 15 : 18) : (small ? 12 : 14), w = Math.round(text.length * fs * .56) + (main ? 28 : 20), h = Math.round(fs * 1.95), tip = 9;
+  var t = document.createElement('template');
+  t.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + (h + tip) + '" viewBox="0 0 ' + w + ' ' + (h + tip) + '">' +
+    '<path d="M' + (w/2-9) + ' ' + (h-1) + 'h18l-9 ' + (tip) + 'z" fill="' + (main ? '#0E2309' : '#fff') + '"/>' +
+    '<rect width="' + w + '" height="' + h + '" rx="10" fill="' + (main ? '#0E2309' : '#fff') + '"/>' +
+    '<text x="' + w/2 + '" y="' + (h/2 + fs*.35) + '" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-weight="700" font-size="' + fs + '" fill="' + (main ? '#fff' : '#0E2309') + '">' + text + '</text></svg>';
+  return t;
+}
+function pin(text, lat, lng, main, up) {
+  var m = new lib.Marker3DElement({ position:{ lat:lat, lng:lng, altitude: up }, altitudeMode:'RELATIVE_TO_GROUND', extruded:true, drawsWhenOccluded:true, sizePreserved:true, zIndex: main ? 10 : 5 });
+  m.append(label(text, main));
+  return m;
+}
+function cam(h, r, t) { return { center:{ lat:c.at[0], lng:c.at[1], altitude:c.a }, heading:h, range:r, tilt:t }; }
+
+// fly in (5 s) → circle the clinic (15 s) → settle above with the parking and entrance labels (3 s)
+function play() {
+  if (dead) { location.reload(); return; } // tapping the button again after a failure retries
+  if (!map) return;
+  var me = ++run, step = 0;
+  extra.forEach(function (m) { m.remove(); });
+  var steps = [
+    [5000, function (ms) { map.flyCameraTo({ endCamera:cam(c.h, c.r, c.t), durationMillis:ms }); }],
+    [15000, function (ms) { map.flyCameraAround({ camera:cam(c.h, c.r, c.t), durationMillis:ms, repeatCount:1 }); }],
+    [3000, function (ms) { extra.forEach(function (m) { map.append(m); }); map.flyCameraTo({ endCamera:cam(c.end.h, c.end.r * (innerWidth < 520 ? 1.3 : 1), c.end.t), durationMillis:ms }); }]
+  ];
+  map.stopCameraAnimation();
+  var s = cam(c.h - 50, 1500, 45); map.center = s.center; map.heading = s.heading; map.range = s.range; map.tilt = s.tilt;
+  // timed rather than waiting for "animation ended" events: a cut-short animation sends those too, which skipped steps on Replay
+  function next() { if (me !== run || !map || step >= steps.length) return; var p = steps[step++]; p[1](p[0]); setTimeout(next, p[0] + 100); }
+  setTimeout(next, 150);
+}
+window.play = play;
+
+async function init() {
+  try {
+    lib = await google.maps.importLibrary('maps3d');
+    if (dead) return;
+    var s = cam(c.h - 50, 1500, 45);
+    map = new lib.Map3DElement({ center:s.center, heading:s.heading, range:s.range, tilt:s.tilt, mode:'SATELLITE', gestureHandling:'COOPERATIVE' });
+    map.addEventListener('gmp-error', function (e) { if (!started) fail(e); }); // a hiccup must not close a map that is already showing
+    ['pointerdown', 'wheel'].forEach(function (e) { map.addEventListener(e, function () { run++; if (map) { map.stopCameraAnimation(); labels(); } }, { passive:true }); });
+    var labels = function () { extra.forEach(function (m) { if (!m.isConnected) map.append(m); }); };
+    var begin = function () { if (started || dead || !map) return; started = true; msg.className = 'off'; play(); };
+    map.addEventListener('gmp-steadychange', function (e) { if (e.isSteady) begin(); });
+    setTimeout(begin, 6000);
+    extra = c.pins.map(function (p) { return pin(p[0], p[1], p[2], false, p[3] || c.low); });
+    map.append(pin('Total Body Physio', c.at[0], c.at[1], true, c.up));
+    document.getElementById('map').append(map);
+  } catch (e) { fail(); }
+}
+(function () {
+  if (!KEY) { fail(); return; }
+  var s = document.createElement('script');
+  s.src = 'https://maps.googleapis.com/maps/api/js?key=' + KEY + '&v=weekly&loading=async&region=NZ&language=en-NZ&callback=init';
+  s.onerror = fail; document.head.append(s);
+})();
+</script>
+</body>
+</html>
