@@ -1015,6 +1015,18 @@ nav{position:fixed;inset:0 0 auto 0;z-index:100;backdrop-filter:blur(14px);backg
 .v-val a{color:var(--sage);text-decoration:none;font-weight:700}
 .map{border-radius:20px;overflow:hidden;border:1px solid var(--hairline);min-height:380px}
 .map iframe{width:100%;height:100%;min-height:380px;border:0;display:block;filter:saturate(0.85)}
+.dir{margin-top:26px}
+.see{margin-top:64px}
+.see h3{font-family:'Bricolage Grotesque',sans-serif;font-size:clamp(24px,2.6vw,32px);font-weight:700}
+.see-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:26px}
+.see figure{margin:0;min-width:0}
+.see-media{border-radius:20px;overflow:hidden;border:1px solid var(--hairline);aspect-ratio:4/3;background:#0b1c07}
+.see-media img,.see-media video,.see-media iframe{display:block;width:100%;height:100%;border:0;object-fit:cover}
+.see figcaption{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:14px;font-size:14.5px;color:rgba(255,255,255,0.88)}
+.see figcaption small{display:block;font-size:12.5px;color:rgba(255,255,255,0.62);margin-top:3px}
+.see figcaption small a{color:inherit}
+.see .fly{flex:0 0 auto;padding:10px 18px;font-size:14px}
+@media(max-width:760px){.see-grid{grid-template-columns:1fr}.see{margin-top:48px}}
 
 /* cta + footer */
 .cta{background:var(--bone);padding:110px 0;text-align:center}
@@ -1262,9 +1274,23 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <div class="v-row"><div class="v-label">Hours</div><div class="v-val">Mon–Thu 7am–6pm · Fri 7am–3pm<br>Saturdays 8:30am–2pm: physio with Val and Samuel<br>Sundays 10am–3pm: acupuncture with Vivian, physio with Tim</div></div>
         <div class="v-row"><div class="v-label">Parking</div><div class="v-val">Large free car park on-site — we’re on the left side of the building.</div></div>
         <div class="v-row"><div class="v-label">Facilities</div><div class="v-val">Lloyd Elsmore pool & gym on-site — ideal for hydro and gym-based rehab</div></div>
+        <a class="btn btn-sage dir" href="https://www.google.com/maps/dir/?api=1&amp;destination=Total+Body+Physio%2C+Lloyd+Elsmore+Pools%2C+Sir+Lloyd+Drive%2C+Pakuranga%2C+Auckland" target="_blank" rel="noopener">Get directions</a>
       </div>
       <div class="map fu">
         <iframe title="Map to Total Body Physio Pakuranga" loading="lazy" src="https://www.google.com/maps?q=Lloyd+Elsmore+Pools,+Sir+Lloyd+Drive,+Pakuranga,+Auckland,+New+Zealand&output=embed"></iframe>
+      </div>
+    </div>
+    <div class="see fu">
+      <h3>See it before you arrive.</h3>
+      <div class="see-grid">
+        <figure>
+          <div class="see-media"><img src="images/clinics/pakuranga-aerial.webp" width="1440" height="1080" alt="Labelled aerial photo showing Lloyd Elsmore Pools, with the free car parks, the entrance and the clinic" loading="lazy"></div>
+          <figcaption><span>From above<small>Photo: LINZ and Auckland Council, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></small></span><button type="button" class="btn btn-sage fly" data-fly="images/clinics/pakuranga-flyin.mp4">Play fly-in</button></figcaption>
+        </figure>
+        <figure>
+          <div class="see-media"><iframe title="Street View near Total Body Physio Pakuranga" loading="lazy" allowfullscreen src="https://www.google.com/maps?layer=c&amp;cbll=-36.903065,174.902240&amp;cbp=11,180,0,0,0&amp;output=svembed"></iframe></div>
+          <figcaption><span>The path to the pools entrance<small>Drag to look around</small></span></figcaption>
+        </figure>
       </div>
     </div>
   </div>
@@ -3743,6 +3769,14 @@ document.querySelectorAll('.fu').forEach(function(el){ io.observe(el); });
     }
   });
 })();
+</script>
+<script>
+// "Fly in" swaps the labelled aerial photo for its short clip, which ends on the same view.
+document.querySelectorAll('.fly').forEach(function(b){b.addEventListener('click',function(){
+  var m=b.closest('figure').querySelector('.see-media'),v=m.querySelector('video');
+  if(!v){var i=m.querySelector('img');v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.controls=true;v.poster=i.currentSrc||i.src;v.src=b.dataset.fly;v.setAttribute('aria-label',i.alt);m.replaceChild(v,i);b.textContent='Replay';}
+  v.currentTime=0;v.play().catch(function(){});
+});});
 </script>
 </body>
 </html>
