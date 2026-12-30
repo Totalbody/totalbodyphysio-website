@@ -29,7 +29,7 @@ var CLINICS = {
   flatbush: { name:'Flat Bush', at:[-36.965201,174.904567], a:24, r:215, t:60, h:330, up:26, low:6, end:{h:0,r:230,t:40},
     q:'Total Body Physio Flat Bush, Fusion Road', pins:[['Park outside',-36.965296,174.904535],['Ormiston Hospital',-36.964907,174.905050,20]] },
   titirangi: { name:'Titirangi', at:[-36.938223,174.658138], a:154, r:225, t:55, h:180, up:34, low:22, end:{h:180,r:200,t:28},
-    q:'Total Body Physio Titirangi', pins:[['Our driveway (steep)',-36.938083,174.658236],['Easier parking',-36.937920,174.658039]] }
+    q:'Total Body Physio Titirangi', pins:[['Our driveway (steep)',-36.938083,174.658236],['Easier parking (60 min)',-36.937920,174.658039]] }
 };
 var c = CLINICS[new URLSearchParams(location.search).get('c')] || CLINICS.pakuranga;
 var msg = document.getElementById('msg'), map, lib, run = 0, extra = [], started = false, dead = false;
