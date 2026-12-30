@@ -1,5 +1,8 @@
 {
   "redirects": [
+    { "source": "/index.html", "destination": "/", "statusCode": 301 },
+    { "source": "/privacy-policy", "destination": "/privacy.html", "statusCode": 301 },
+    { "source": "/:page(acc-physio|acupuncture-dry-needling|conditions|contact|faq|flatbush|hydrotherapy|massage|pakuranga|panmure|prices|privacy|sports-injury-physio|titirangi)", "destination": "/:page.html", "statusCode": 301 },
     { "source": "/flatbush-botanyjunction", "destination": "/flatbush.html", "statusCode": 301 },
     { "source": "/panmure-clinic", "destination": "/panmure.html", "statusCode": 301 },
     { "source": "/titirangi-clinic", "destination": "/titirangi.html", "statusCode": 301 },
@@ -42,6 +45,10 @@
         },
         { "key": "X-Frame-Options", "value": "SAMEORIGIN" }
       ]
+    },
+    {
+      "source": "/widget-mobile-fixed.html",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
     }
   ]
 }
